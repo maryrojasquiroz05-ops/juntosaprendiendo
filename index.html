@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aprendiendo Juntos - Ciudad de Dios | Plataforma Educativa Primaria</title>
+    <!-- Tailwind CSS para diseño moderno y adaptable -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente amigable y legible para niños -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Iconos FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 50%, #ede9fe 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-kids {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .btn-bouncy {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .btn-bouncy:hover {
+            transform: translateY(-3px) scale(1.03);
+        }
+        .btn-bouncy:active {
+            transform: scale(0.95);
+        }
+        /* Animación suave para el robot tutor */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-7px) rotate(4deg); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        /* Partículas de confeti */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            animation: fallConfetti 1.8s ease-out forwards;
+        }
+        @keyframes fallConfetti {
+            0% { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg) scale(0.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 relative">
+
+    <!-- Elementos decorativos flotantes en el fondo -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-25">
+        <i class="fa-solid fa-star text-amber-400 text-4xl absolute top-24 left-8 animate-pulse"></i>
+        <i class="fa-solid fa-rocket text-indigo-400 text-5xl absolute bottom-20 right-10 animate-float"></i>
+        <i class="fa-solid fa-book text-emerald-400 text-4xl absolute top-1/2 left-6 animate-bounce"></i>
+        <i class="fa-solid fa-shapes text-sky-400 text-5xl absolute top-32 right-12 animate-pulse"></i>
+    </div>
+
+    <!-- Barra de Navegación Superior -->
+    <header class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-white text-indigo-600 w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shadow-md animate-float border-2 border-amber-300">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-wide leading-none flex items-center gap-2">
+                        Aprendiendo Juntos <span class="text-amber-300 text-sm">✨</span>
+                    </h1>
+                    <p class="text-xs text-blue-100 font-medium">Ciudad de Dios • Guadalupe, Pacasmayo</p>
+                </div>
+            </div>
+
+            <!-- Nombre del Estudiante y Grado Escolar -->
+            <div class="flex flex-wrap items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-1.5 rounded-2xl border border-white/25">
+                <div class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-child-reaching text-amber-300 text-sm"></i>
+                    <input type="text" id="studentNameInput" oninput="updateStudentName()" placeholder="Tu nombre..." maxlength="25" class="bg-white/95 text-indigo-950 placeholder-indigo-400 font-bold text-xs sm:text-sm rounded-xl px-2.5 py-1 w-28 sm:w-36 focus:outline-none focus:ring-2 focus:ring-amber-300">
+                </div>
+                <div class="h-4 w-px bg-white/30 hidden sm:block"></div>
+                <div class="flex items-center gap-1.5">
+                    <label for="gradeSelect" class="text-xs sm:text-sm font-semibold text-blue-50">
+                        <i class="fa-solid fa-graduation-cap text-amber-300"></i>
+                    </label>
+                    <select id="gradeSelect" onchange="updateGradeContext()" class="bg-white text-indigo-900 font-bold text-xs sm:text-sm rounded-xl px-2.5 py-1 focus:outline-none cursor-pointer shadow-sm">
+                        <option value="1">1.° Primaria</option>
+                        <option value="2">2.° Primaria</option>
+                        <option value="3" selected>3.° Primaria</option>
+                        <option value="4">4.° Primaria</option>
+                        <option value="5">5.° Primaria</option>
+                        <option value="6">6.° Primaria</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Contador de Estrellas y Progreso -->
+            <div class="flex items-center gap-2 bg-amber-400 text-amber-950 font-bold px-4 py-1.5 rounded-2xl shadow-md border-2 border-amber-200 transition-transform duration-300" id="starBadge">
+                <i class="fa-solid fa-star text-amber-700 animate-spin" style="animation-duration: 8s;"></i>
+                <span id="starCount" class="text-base">0</span> <span class="hidden sm:inline text-xs">Estrellas</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 relative z-10">
+
+        <!-- Banner de Bienvenida con Barra de Meta -->
+        <section class="bg-white/95 backdrop-blur-sm rounded-3xl p-5 sm:p-6 shadow-md border-2 border-indigo-100 mb-6">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="text-center sm:text-left">
+                    <span class="inline-block bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-xs font-bold px-3.5 py-1 rounded-full mb-2 shadow-sm">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Tutor Inteligente Interactivo
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">¡Hola, <span id="welcomeStudentName" class="text-indigo-600 underline decoration-amber-400 decoration-4">campeón(a)</span>! ¿Qué descubriremos hoy?</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1">
+                        Actividades diseñadas especialmente para <strong id="gradeDisplay" class="text-indigo-600">3.° de Primaria</strong>. ¡Junta 10 estrellas para desbloquear tu Diploma!
+                    </p>
+                </div>
+                <div class="flex flex-wrap justify-center gap-2 shrink-0">
+                    <button onclick="toggleSafetyModal()" class="btn-bouncy bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-2xl flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-rose-600"></i> Seguridad Web
+                    </button>
+                    <button onclick="toggleTeacherModal()" class="btn-bouncy bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-2xl flex items-center gap-2">
+                        <i class="fa-solid fa-chalkboard-user text-indigo-600"></i> Guía Docente
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de Progreso hacia Trofeo -->
+            <div class="mt-4 pt-3 border-t border-slate-100">
+                <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                    <span><i class="fa-solid fa-trophy text-amber-500 mr-1"></i> Camino al Trofeo de Aprendizaje</span>
+                    <span id="trophyProgressText">0 / 10 estrellas</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden p-0.5 border border-slate-200">
+                    <div id="trophyProgressBar" class="bg-gradient-to-r from-amber-400 via-orange-400 to-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navegación por Módulos -->
+        <nav class="grid grid-cols-3 gap-3 sm:gap-4 mb-8">
+            <button onclick="switchTab('lectura')" id="tab-lectura" class="btn-bouncy tab-btn active bg-emerald-500 text-white rounded-3xl p-4 sm:p-5 shadow-lg flex flex-col items-center justify-center gap-2 transform scale-105 ring-4 ring-emerald-200">
+                <div class="w-12 h-12 rounded-2xl bg-white/25 flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-book-open-reader"></i>
+                </div>
+                <span class="font-kids font-bold text-base sm:text-xl">Lectura</span>
+                <span class="text-[11px] sm:text-xs text-emerald-100 hidden sm:block">Cuentos y comprensión</span>
+            </button>
+
+            <button onclick="switchTab('escritura')" id="tab-escritura" class="btn-bouncy tab-btn bg-white hover:bg-amber-50 text-slate-700 rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-slate-200 flex flex-col items-center justify-center gap-2">
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-pencil"></i>
+                </div>
+                <span class="font-kids font-bold text-base sm:text-xl">Escritura</span>
+                <span class="text-[11px] sm:text-xs text-slate-500 hidden sm:block">Redacción con Tutor IA</span>
+            </button>
+
+            <button onclick="switchTab('matematica')" id="tab-matematica" class="btn-bouncy tab-btn bg-white hover:bg-sky-50 text-slate-700 rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-slate-200 flex flex-col items-center justify-center gap-2">
+                <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-calculator"></i>
+                </div>
+                <span class="font-kids font-bold text-base sm:text-xl">Matemática</span>
+                <span class="text-[11px] sm:text-xs text-slate-500 hidden sm:block">Retos y problemas</span>
+            </button>
+        </nav>
+
+        <!-- ==================== MÓDULO 1: LECTURA ==================== -->
+        <section id="panel-lectura" class="module-panel animate-pop bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-t-8 border-emerald-500">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                <div>
+                    <h3 class="text-2xl font-bold text-emerald-700 flex items-center gap-2">
+                        <i class="fa-solid fa-book-open"></i> Biblioteca Mágica de Lectura
+                    </h3>
+                    <p class="text-slate-600 text-sm mt-1">Elige un tema o pide una nueva historia para ganar estrellas.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="readingTopic" class="bg-emerald-50 border-2 border-emerald-200 text-emerald-900 text-sm font-bold rounded-2xl px-4 py-2.5 focus:outline-none cursor-pointer">
+                        <option value="valle">🌾 El valle de Pacasmayo</option>
+                        <option value="animales">🐧 Animales del Perú</option>
+                        <option value="valores">🤝 Amistad y valores</option>
+                        <option value="espacio">🚀 Aventura espacial</option>
+                        <option value="mar">🌊 El mar de Pacasmayo</option>
+                    </select>
+                    <button onclick="generateReading()" id="btnGenReading" class="btn-bouncy bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-2xl shadow-md flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Nueva Lectura
+                    </button>
+                </div>
+            </div>
+
+            <!-- Estado de Carga Lectura -->
+            <div id="readingLoader" class="hidden py-12 text-center">
+                <div class="inline-block animate-bounce text-5xl text-emerald-500 mb-3">
+                    <i class="fa-solid fa-book-sparkles fa-wand-magic-sparkles"></i>
+                </div>
+                <p class="font-kids text-xl text-slate-700">¡Preparando una historia increíble para ti! ✨</p>
+            </div>
+
+            <!-- Contenido de Lectura -->
+            <div id="readingContent" class="mt-6 space-y-6">
+                <div class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-5 sm:p-6 border-2 border-emerald-100 shadow-inner">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h4 id="storyTitle" class="text-xl sm:text-2xl font-bold text-emerald-900">El pequeño agricultor de Ciudad de Dios</h4>
+                        <button onclick="readAloud()" class="btn-bouncy bg-white text-emerald-700 hover:bg-emerald-100 px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm border border-emerald-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-volume-high text-emerald-600"></i> Escuchar cuento
+                        </button>
+                    </div>
+                    <p id="storyText" class="text-slate-700 leading-relaxed text-base sm:text-lg">
+                        Mateo vivía en Ciudad de Dios, rodeado de verdes campos de arroz. Cada mañana antes de ir a su escuela, ayudaba a su abuelo a revisar el agua de las acequias. Un día, encontró un pequeño zorrito costeño atrapado cerca de un canal. Con mucha paciencia y cuidado, Mateo lo ayudó a salir y le dio un poco de agua fresca. Desde ese día, el zorrito siempre lo saludaba desde lejos cuando Mateo caminaba hacia su colegio con su mochila llena de libros.
+                    </p>
+                </div>
+
+                <!-- Preguntas de Comprensión -->
+                <div>
+                    <h4 class="font-bold text-lg text-slate-800 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-question text-emerald-600"></i> ¡Responde y gana 2 estrellas por cada acierto!
+                    </h4>
+                    <div id="questionsContainer" class="space-y-4">
+                        <!-- Se llena dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MÓDULO 2: ESCRITURA ==================== -->
+        <section id="panel-escritura" class="module-panel hidden animate-pop bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-t-8 border-amber-500">
+            <div class="pb-6 border-b border-slate-100">
+                <h3 class="text-2xl font-bold text-amber-600 flex items-center gap-2">
+                    <i class="fa-solid fa-feather-pointed"></i> Taller de Escritura Creativa
+                </h3>
+                <p class="text-slate-600 text-sm mt-1">Escribe un párrafo sobre el reto de hoy. Tu Tutor IA te ayudará a mejorar tu ortografía y creatividad.</p>
+            </div>
+
+            <div class="mt-6 space-y-5">
+                <!-- Consigna dinámica -->
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">🎯 Reto de escritura:</span>
+                        <p id="writingPrompt" class="font-semibold text-slate-800 text-base mt-0.5">
+                            Describe cómo es tu lugar favorito en Ciudad de Dios y qué te gusta hacer allí con tus amigos.
+                        </p>
+                    </div>
+                    <button onclick="newWritingPrompt()" class="btn-bouncy shrink-0 bg-white hover:bg-amber-100 text-amber-800 text-xs font-bold px-3.5 py-2.5 rounded-xl border border-amber-300 shadow-sm">
+                        <i class="fa-solid fa-shuffle mr-1"></i> Otro reto
+                    </button>
+                </div>
+
+                <!-- Área de texto del estudiante -->
+                <div>
+                    <label for="studentWriting" class="block text-sm font-bold text-slate-700 mb-2">✍️ Escribe aquí tu historia o respuesta:</label>
+                    <textarea id="studentWriting" rows="4" placeholder="Ejemplo: A mí me gusta ir al parque de mi comunidad porque juego fútbol con mis amigos..." class="w-full rounded-2xl border-2 border-slate-200 focus:border-amber-500 focus:outline-none p-4 text-base text-slate-800 transition"></textarea>
+                    <div class="flex justify-end mt-3">
+                        <button onclick="evaluateWriting()" id="btnEvalWriting" class="btn-bouncy bg-amber-500 hover:bg-amber-600 text-white font-bold px-6 py-3 rounded-2xl shadow-md flex items-center gap-2">
+                            <i class="fa-solid fa-robot"></i> Revisar con Tutor IA
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Retroalimentación de la IA -->
+                <div id="writingFeedback" class="hidden animate-pop bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-5 space-y-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xl animate-bounce">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-indigo-900">Consejos de tu Tutor IA</h4>
+                            <p class="text-xs text-indigo-600">¡Sigue escribiendo así de bien!</p>
+                        </div>
+                    </div>
+                    <div id="feedbackBody" class="text-slate-700 text-sm sm:text-base space-y-2 leading-relaxed"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MÓDULO 3: MATEMÁTICA ==================== -->
+        <section id="panel-matematica" class="module-panel hidden animate-pop bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-t-8 border-sky-500">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                <div>
+                    <h3 class="text-2xl font-bold text-sky-600 flex items-center gap-2">
+                        <i class="fa-solid fa-shapes"></i> Gimnasio Matemático Divertido
+                    </h3>
+                    <p class="text-slate-600 text-sm mt-1">Resuelve problemas adaptados a tu grado. Cada acierto vale <strong>3 estrellas</strong>.</p>
+                </div>
+                <button onclick="generateMathProblem()" id="btnGenMath" class="btn-bouncy bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-2.5 rounded-2xl shadow-md flex items-center gap-2 self-start sm:self-auto">
+                    <i class="fa-solid fa-arrows-rotate"></i> Nuevo Reto
+                </button>
+            </div>
+
+            <!-- Contenedor del Problema -->
+            <div class="mt-6 space-y-6">
+                <div class="bg-gradient-to-br from-sky-50 to-blue-50 border-2 border-sky-200 rounded-2xl p-6 shadow-inner">
+                    <span id="mathTopicBadge" class="inline-block bg-sky-200 text-sky-900 text-xs font-bold px-3 py-1 rounded-full mb-3">
+                        Operaciones Básicas • Nivel 3.° Primaria
+                    </span>
+                    <p id="mathProblemText" class="text-lg sm:text-xl font-semibold text-slate-800 leading-relaxed">
+                        En la cooperativa de Ciudad de Dios se cosecharon 145 sacos de arroz por la mañana y 128 sacos por la tarde. Si se vendieron 90 sacos al mercado de Guadalupe, ¿cuántos sacos de arroz quedaron en el almacén?
+                    </p>
+                </div>
+
+                <!-- Respuesta y Pista -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <input type="number" id="mathAnswerInput" placeholder="Escribe tu respuesta aquí..." class="flex-grow rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none px-4 py-3 text-lg font-bold text-slate-800">
+                    <button onclick="checkMathAnswer()" class="btn-bouncy bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-2xl shadow-md">
+                        <i class="fa-solid fa-check mr-1"></i> Comprobar
+                    </button>
+                    <button onclick="showMathHint()" class="btn-bouncy bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 font-bold px-4 py-3 rounded-2xl">
+                        <i class="fa-solid fa-lightbulb mr-1 text-amber-600"></i> Pista IA
+                    </button>
+                </div>
+
+                <!-- Caja de Pista o Resultado -->
+                <div id="mathFeedbackBox" class="hidden animate-pop rounded-2xl p-4 text-sm sm:text-base font-medium"></div>
+            </div>
+        </section>
+
+        <!-- ==================== SECCIÓN FINAL: DIPLOMA DE HONOR ==================== -->
+        <section id="diplomaSection" class="mt-10 bg-white/95 rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-double border-amber-400 relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
+                <div>
+                    <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                        <i class="fa-solid fa-award mr-1"></i> Reconocimiento al Esfuerzo
+                    </span>
+                    <h3 class="text-2xl font-bold text-slate-800 mt-1">Tu Diploma de Aprendizaje</h3>
+                    <p class="text-slate-600 text-sm">Escribe tu nombre arriba y completa actividades para llenar tu diploma de estrellas.</p>
+                </div>
+                <button onclick="printDiploma()" class="btn-bouncy bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold px-5 py-3 rounded-2xl shadow-md flex items-center gap-2">
+                    <i class="fa-solid fa-print"></i> Imprimir / Guardar Diploma
+                </button>
+            </div>
+
+            <!-- Tarjeta Visual del Diploma -->
+            <div id="printableDiploma" class="bg-gradient-to-br from-amber-50 via-white to-indigo-50 border-8 border-amber-300 rounded-2xl p-6 sm:p-10 text-center relative shadow-inner">
+                <div class="flex justify-center gap-3 text-amber-400 text-2xl sm:text-3xl mb-2">
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-trophy text-amber-500 text-3xl sm:text-4xl"></i>
+                    <i class="fa-solid fa-star"></i>
+                </div>
+                <p class="text-xs sm:text-sm font-bold tracking-widest text-indigo-600 uppercase">Plataforma Educativa "Aprendiendo Juntos"</p>
+                <h4 class="font-kids text-2xl sm:text-4xl font-bold text-slate-800 mt-1">DIPLOMA DE HONOR</h4>
+                <p class="text-slate-500 text-xs sm:text-sm mt-2">Otorgado con mucho orgullo a:</p>
+
+                <div class="my-4 py-2 border-b-2 border-dashed border-amber-400 max-w-md mx-auto">
+                    <p id="diplomaStudentName" class="font-kids text-2xl sm:text-3xl font-bold text-indigo-700">Estudiante Destacado(a)</p>
+                </div>
+
+                <p class="text-slate-700 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+                    Por su brillante participación, creatividad y esfuerzo en las áreas de <strong>Lectura, Escritura y Matemática</strong> correspondiente a <strong id="diplomaGrade">3.° de Primaria</strong>, acumulando un total de <strong id="diplomaStars" class="text-amber-600">0 estrellas</strong>.
+                </p>
+
+                <div class="mt-8 pt-4 grid grid-cols-2 gap-4 max-w-md mx-auto text-xs text-slate-600">
+                    <div>
+                        <div class="border-t border-slate-400 pt-1 font-bold text-slate-800">Tutor Inteligente IA</div>
+                        <p>Aprendiendo Juntos</p>
+                    </div>
+                    <div>
+                        <div class="border-t border-slate-400 pt-1 font-bold text-slate-800">Mary Julia Rojas Quiroz</div>
+                        <p>Educación Primaria • Ciudad de Dios</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de Página Académico -->
+    <footer class="bg-slate-800 text-slate-300 py-6 px-4 mt-12 relative z-10">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left text-xs sm:text-sm">
+            <div>
+                <p class="font-bold text-white">Aprendiendo Juntos • Plataforma Educativa con IA</p>
+                <p class="text-slate-400">Desarrollado por: <span class="text-indigo-300 font-semibold">Mary Julia Rojas Quiroz</span> • Educación Primaria (UCV - 2026)</p>
+            </div>
+            <div class="text-slate-400 text-xs">
+                <p>Comunidad de Ciudad de Dios, Guadalupe - Pacasmayo</p>
+                <p>Experiencia Curricular: Tecnologías Emergentes y sus Aplicaciones</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal Guía Docente -->
+    <div id="teacherModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-4 animate-pop">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="text-xl font-bold text-indigo-700 flex items-center gap-2">
+                    <i class="fa-solid fa-chalkboard-user"></i> Propósito Pedagógico
+                </h3>
+                <button onclick="toggleTeacherModal()" class="text-slate-400 hover:text-slate-600 text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="text-sm text-slate-600 space-y-3 leading-relaxed">
+                <p><strong>Aprendiendo Juntos</strong> es una plataforma educativa diseñada para fortalecer las competencias de Lectura, Escritura y Matemática en niños de primaria de <strong>Ciudad de Dios (Pacasmayo)</strong>.</p>
+                <ul class="list-disc pl-5 space-y-1.5">
+                    <li><strong>Personalización:</strong> Adapta el vocabulario y la complejidad matemática del 1.° al 6.° grado.</li>
+                    <li><strong>Contextualización:</strong> Utiliza relatos y problemas de la vida cotidiana del valle de Pacasmayo y Guadalupe.</li>
+                    <li><strong>Privacidad Infantil:</strong> No recopila nombres reales ni datos sensibles de los menores.</li>
+                </ul>
+            </div>
+            <div class="pt-2 flex justify-end">
+                <button onclick="toggleTeacherModal()" class="btn-bouncy bg-indigo-600 text-white font-bold px-5 py-2.5 rounded-2xl hover:bg-indigo-700">
+                    ¡Entendido!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Seguridad en Internet para Niños -->
+    <div id="safetyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-4 animate-pop border-t-8 border-rose-500">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="text-xl font-bold text-rose-600 flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved"></i> 3 Reglas de Oro en Internet
+                </h3>
+                <button onclick="toggleSafetyModal()" class="text-slate-400 hover:text-slate-600 text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="text-sm text-slate-700 space-y-3">
+                <div class="bg-rose-50 p-3 rounded-2xl border border-rose-100">
+                    <p class="font-bold text-rose-800">1. Cuida tus datos personales 🔒</p>
+                    <p class="text-xs mt-1">Nunca escribas tu dirección, teléfono, colegio o contraseñas en páginas desconocidas.</p>
+                </div>
+                <div class="bg-amber-50 p-3 rounded-2xl border border-amber-100">
+                    <p class="font-bold text-amber-800">2. Conversa siempre con tus padres o docentes 👨‍👩‍👧</p>
+                    <p class="text-xs mt-1">Si ves un mensaje extraño o algo que te hace sentir incómodo, avisa de inmediato a un adulto de confianza.</p>
+                </div>
+                <div class="bg-sky-50 p-3 rounded-2xl border border-sky-100">
+                    <p class="font-bold text-sky-800">3. Verifica lo que lees con tu profesor 📚</p>
+                    <p class="text-xs mt-1">La Inteligencia Artificial es una gran ayuda, pero siempre debemos revisar sus respuestas con ayuda de nuestros maestros.</p>
+                </div>
+            </div>
+            <div class="pt-2 flex justify-end">
+                <button onclick="toggleSafetyModal()" class="btn-bouncy bg-rose-600 text-white font-bold px-5 py-2.5 rounded-2xl hover:bg-rose-700">
+                    ¡Navegaré seguro!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Trofeo de Felicitación -->
+    <div id="trophyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl text-center space-y-4 animate-pop border-4 border-amber-400">
+            <div class="text-6xl text-amber-400 animate-bounce">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-indigo-800">¡FELICITACIONES, <span id="modalWinnerName">CAMPEÓN(A)</span>! 🎉</h3>
+            <p class="text-slate-600 text-sm sm:text-base">
+                Has alcanzado las <strong>10 estrellas</strong> en <em>Aprendiendo Juntos</em>. ¡Tu Diploma de Honor ya está listo al final de la página!
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2">
+                <button onclick="goToDiploma()" class="btn-bouncy bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-3 rounded-2xl shadow-md w-full">
+                    <i class="fa-solid fa-award mr-1"></i> Ver mi Diploma
+                </button>
+                <button onclick="closeTrophyModal()" class="btn-bouncy bg-amber-500 hover:bg-amber-600 text-white font-bold px-5 py-3 rounded-2xl shadow-md w-full">
+                    Seguir jugando
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lógica de la Plataforma e Integración Gemini API -->
+    <script>
+        // Estado global de la aplicación
+        let stars = 0;
+        let studentName = "";
+        let trophyShown = false;
+        let currentGrade = "3";
+        let currentMathSolution = 183;
+        let currentMathHint = "Primero suma los sacos cosechados en la mañana y en la tarde (145 + 128). Luego resta los 90 sacos vendidos.";
+        let readingIndex = 0;
+        let mathIndex = 0;
+
+        // Biblioteca ampliada de lecturas precargadas (por categoría)
+        const localStories = {
+            valle: [
+                {
+                    title: "El pequeño agricultor de Ciudad de Dios",
+                    story: "Mateo vivía en Ciudad de Dios, rodeado de verdes campos de arroz. Cada mañana antes de ir a su escuela, ayudaba a su abuelo a revisar el agua de las acequias. Un día, encontró un pequeño zorrito costeño atrapado cerca de un canal. Con mucha paciencia y cuidado, Mateo lo ayudó a salir y le dio un poco de agua fresca. Desde ese día, el zorrito siempre lo saludaba desde lejos cuando Mateo caminaba hacia su colegio con su mochila llena de libros.",
+                    questions: [
+                        { q: "¿Dónde vivía Mateo?", options: ["En una gran ciudad", "En Ciudad de Dios", "En la selva"], answer: 1 },
+                        { q: "¿A quién ayudó Mateo cerca del canal de agua?", options: ["A un zorrito costeño", "A un perro perdido", "A un caballo"], answer: 0 },
+                        { q: "¿Qué hacía el zorrito después de ser rescatado?", options: ["Se escondía para siempre", "Saludaba a Mateo desde lejos", "Se iba a otra ciudad"], answer: 1 }
+                    ]
+                },
+                {
+                    title: "La fiesta de la cosecha en Guadalupe",
+                    story: "En el distrito de Guadalupe, todos los vecinos se reunieron para celebrar la gran cosecha del valle. Los niños de la escuela prepararon danzas típicas con pañuelos blancos y compartieron jugosas frutas frescas. Al terminar la tarde, todos limpiaron la plaza juntos, demostrando que el trabajo en equipo y el amor por su tierra hacen crecer a toda la comunidad.",
+                    questions: [
+                        { q: "¿Qué celebraban los vecinos de Guadalupe?", options: ["La gran cosecha", "Un partido de fútbol", "El invierno"], answer: 0 },
+                        { q: "¿Qué prepararon los niños de la escuela?", options: ["Cometas de papel", "Danzas típicas con pañuelos", "Barcos de madera"], answer: 1 },
+                        { q: "¿Qué hicieron al terminar la tarde?", options: ["Limpiaron la plaza juntos", "Se fueron rápido a casa", "Viajaron en bus"], answer: 0 }
+                    ]
+                },
+                {
+                    title: "El misterio del Bosque de Cañoncillo",
+                    story: "Durante una excursión escolar al Bosque de Cañoncillo, Valeria y sus compañeros observaron enormes árboles de algarrobo y lagunas cristalinas en medio del desierto. El guardaparque les explicó que los algarrobos dan sombra y alimento a muchas aves del valle. Valeria anotó todo en su cuaderno para compartirlo con su familia en Ciudad de Dios.",
+                    questions: [
+                        { q: "¿Qué árboles observaron en el Bosque de Cañoncillo?", options: ["Pinos nevados", "Enormes algarrobos", "Palmeras de coco"], answer: 1 },
+                        { q: "¿Qué había en medio del desierto?", options: ["Lagunas cristalinas", "Edificios altos", "Pistas de hielo"], answer: 0 },
+                        { q: "¿Para qué anotó Valeria todo en su cuaderno?", options: ["Para olvidarlo", "Para compartirlo con su familia", "Para hacer aviones de papel"], answer: 1 }
+                    ]
+                }
+            ],
+            animales: [
+                {
+                    title: "Tito, el pingüino de Humboldt curioso",
+                    story: "En las costas cercanas a Pacasmayo vivía Tito, un pequeño pingüino de Humboldt muy curioso. A diferencia de sus hermanos, a Tito le encantaba contar las olas y observar las aves marinas que volaban sobre el muelle. Una tarde ayudó a una gaviota que tenía un hilo enredado en su pata, llamando a los pescadores para que la liberaran con mucho cuidado.",
+                    questions: [
+                        { q: "¿Qué tipo de animal era Tito?", options: ["Un lobo marino", "Un pingüino de Humboldt", "Un pelícano"], answer: 1 },
+                        { q: "¿A quién ayudó Tito una tarde?", options: ["A una gaviota", "A un cangrejo", "A una tortuga"], answer: 0 },
+                        { q: "¿A quiénes llamó Tito para liberar a la gaviota?", options: ["A los turistas", "A los pescadores", "A otros pingüinos"], answer: 1 }
+                    ]
+                },
+                {
+                    title: "El vuelo del colibrí dorado",
+                    story: "En los jardines floridos de La Libertad habitaba un colibrí de plumas brillantes. Aunque era el ave más pequeña del huerto, trabajaba sin descanso llevando polen de flor en flor. Gracias a su esfuerzo diario, los árboles frutales daban mangos y paltas deliciosas para todas las familias del pueblo.",
+                    questions: [
+                        { q: "¿Qué llevaba el colibrí de flor en flor?", options: ["Piedritas", "Polen", "Hojas secas"], answer: 1 },
+                        { q: "¿Qué frutas daban los árboles gracias a su trabajo?", options: ["Manzanas y peras", "Mangos y paltas", "Uvas y fresas"], answer: 1 },
+                        { q: "¿Cómo era el tamaño del colibrí?", options: ["Era el ave más grande", "Era el ave más pequeña del huerto", "Era del tamaño de un cóndor"], answer: 1 }
+                    ]
+                },
+                {
+                    title: "La llama viajera de los Andes",
+                    story: "Inti era una joven llama que ayudaba a llevar semillas de quinua por los caminos de la sierra liberteña. Tenía un pelaje suave y caminaba con paso firme incluso en las subidas más empinadas. Cuando llegaba a las escuelas rurales, los niños la recibían con alegría y le daban hojas frescas de alfalfa.",
+                    questions: [
+                        { q: "¿Qué cargaba Inti por los caminos?", options: ["Piedras pesadas", "Semillas de quinua", "Cajas de juguetes"], answer: 1 },
+                        { q: "¿Cómo recibían los niños a Inti?", options: ["Con alegría y hojas de alfalfa", "Con miedo", "Sin hacerle caso"], answer: 0 },
+                        { q: "¿Cómo caminaba Inti en las subidas?", options: ["Con paso firme", "Muy lento y cansada", "Dando saltos"], answer: 0 }
+                    ]
+                }
+            ],
+            valores: [
+                {
+                    title: "La mochila compartida",
+                    story: "Cuando Lucía llegó nueva al salón de clases, se dio cuenta de que había olvidado su cartuchera con colores en casa. Su compañero Diego, al verla preocupada, dividió sus lápices y plumones en dos partes iguales y le sonrió. Ese pequeño gesto de solidaridad convirtió a Lucía y Diego en los mejores amigos de toda la escuela.",
+                    questions: [
+                        { q: "¿Qué había olvidado Lucía en su casa?", options: ["Su lonchera", "Su cartuchera con colores", "Su cuaderno"], answer: 1 },
+                        { q: "¿Qué valor demostró Diego?", options: ["Solidaridad", "Egoísmo", "Impaciencia"], answer: 0 },
+                        { q: "¿Qué pasó después de ese gesto?", options: ["Se convirtieron en mejores amigos", "Se enojaron", "No volvieron a hablarse"], answer: 0 }
+                    ]
+                },
+                {
+                    title: "La palabra mágica del recreo",
+                    story: "Durante el recreo, todos querían jugar primero en los columpios del patio. Camila propuso hacer una fila ordenada y contar hasta veinte para que cada compañero tuviera su turno. Gracias al respeto y la paciencia de todos, nadie discutió y lograron divertirse mucho más.",
+                    questions: [
+                        { q: "¿Dónde querían jugar todos los niños?", options: ["En la cancha", "En los columpios", "En el salón"], answer: 1 },
+                        { q: "¿Qué propuso Camila?", options: ["Hacer una fila y turnarse", "Correr más rápido", "Irse a comer"], answer: 0 },
+                        { q: "¿Qué valores practicaron los niños?", options: ["Respeto y paciencia", "Desorden", "Prisa"], answer: 0 }
+                    ]
+                }
+            ],
+            espacio: [
+                {
+                    title: "Camila y el telescopio de cartón",
+                    story: "Camila construyó un telescopio usando tubos de cartón reciclado y lupas viejas. Cada noche despejada subía a la azotea con su papá para observar la Luna y las estrellas. Soñaba con ser la primera astronauta peruana en viajar a Marte y llevar la bandera rojiblanca hasta el espacio exterior.",
+                    questions: [
+                        { q: "¿Con qué materiales construyó Camila su telescopio?", options: ["Con metal y vidrio", "Con cartón reciclado y lupas", "Con madera"], answer: 1 },
+                        { q: "¿A qué planeta soñaba viajar Camila?", options: ["A Júpiter", "A Marte", "A Saturno"], answer: 1 },
+                        { q: "¿Con quién observaba el cielo por las noches?", options: ["Con su papá", "Sola", "Con su mascota"], answer: 0 }
+                    ]
+                },
+                {
+                    title: "El robot explorador de la Luna",
+                    story: "Un grupo de niños inventó en su taller de ciencias un pequeño robot con ruedas llamado Killa. Su misión era explorar cráteres lunares y enviar fotografías a la Tierra. Los estudiantes aprendieron que con estudio, curiosidad y trabajo en equipo podían crear grandes inventos.",
+                    questions: [
+                        { q: "¿Cómo se llamaba el robot inventado por los niños?", options: ["Sol", "Killa", "Astro"], answer: 1 },
+                        { q: "¿Cuál era la misión del robot?", options: ["Explorar cráteres lunares", "Limpiar el patio", "Cocinar"], answer: 0 },
+                        { q: "¿Qué aprendieron los estudiantes?", options: ["Que estudiar y trabajar en equipo permite crear inventos", "Que los robots no sirven", "Que es mejor trabajar solo"], answer: 0 }
+                    ]
+                }
+            ],
+            mar: [
+                {
+                    title: "El guardián de la playa",
+                    story: "Cada domingo por la mañana, Sofía y su hermano caminaban por la orilla del mar de Pacasmayo llevando bolsas de tela. Recogían botellas de plástico y papeles que la marea dejaba en la arena para proteger a los peces y cangrejos. Los pescadores los llamaban los pequeños guardianes del océano.",
+                    questions: [
+                        { q: "¿Qué día iban Sofía y su hermano a la playa?", options: ["Los lunes", "Los domingos", "Los viernes"], answer: 1 },
+                        { q: "¿Para qué recogían los plásticos de la arena?", options: ["Para venderlos", "Para proteger a los peces y cangrejos", "Para hacer juguetes"], answer: 1 },
+                        { q: "¿Cómo los llamaban los pescadores?", options: ["Los pequeños guardianes del océano", "Los surfistas", "Los marineros"], answer: 0 }
+                    ]
+                },
+                {
+                    title: "Los caballitos de totora",
+                    story: "En las playas del norte del Perú, los pescadores artesanales navegan sobre las olas en sus tradicionales caballitos de totora. Estas embarcaciones se tejen con tallos de plantas que crecen en los humedales costeros. Son un símbolo histórico de nuestra cultura milenaria.",
+                    questions: [
+                        { q: "¿Con qué se tejen los caballitos de totora?", options: ["Con madera de pino", "Con tallos de plantas de los humedales", "Con plástico"], answer: 1 },
+                        { q: "¿Quiénes navegan en estas embarcaciones?", options: ["Los pescadores artesanales", "Los agricultores", "Los pilotos"], answer: 0 },
+                        { q: "¿Qué representan los caballitos de totora?", options: ["Un símbolo de nuestra cultura milenaria", "Un juguete moderno", "Un deporte nuevo"], answer: 0 }
+                    ]
+                }
+            ]
+        };
+
+        // Banco variado de retos matemáticos contextualizados
+        const localMathBank = [
+            {
+                problem: "En la cooperativa de Ciudad de Dios se cosecharon 145 sacos de arroz por la mañana y 128 sacos por la tarde. Si se vendieron 90 sacos al mercado de Guadalupe, ¿cuántos sacos quedaron?",
+                solution: 183,
+                hint: "Suma primero 145 + 128 para saber el total cosechado (273), y luego réstale los 90 sacos vendidos."
+            },
+            {
+                problem: "Para la biblioteca del aula, los padres donaron 4 cajas con 15 libros de cuentos cada una. Si ya había 25 libros en el estante, ¿cuántos libros hay en total ahora?",
+                solution: 85,
+                hint: "Multiplica 4 cajas por 15 libros (60) y luego suma los 25 libros que ya estaban en el estante."
+            },
+            {
+                problem: "En una campaña de reciclaje, 3.° grado juntó 240 botellas de plástico y 4.° grado juntó 185 botellas. ¿Cuántas botellas juntaron entre los dos salones?",
+                solution: 425,
+                hint: "Debes reunir ambas cantidades haciendo una suma: 240 + 185."
+            },
+            {
+                problem: "Doña Rosa llevó 96 naranjas del valle para vender en la feria escolar. Si las agrupó en bolsas de 8 naranjas cada una, ¿cuántas bolsas logró armar?",
+                solution: 12,
+                hint: "Divide el total de naranjas (96) entre la cantidad que va en cada bolsa (8)."
+            },
+            {
+                problem: "Un bus escolar recorre 18 kilómetros diarios de ida y vuelta entre Ciudad de Dios y Guadalupe. ¿Cuántos kilómetros recorrerá en 5 días de clases?",
+                solution: 90,
+                hint: "Multiplica los 18 kilómetros diarios por los 5 días de la semana."
+            }
+        ];
+
+        let currentQuestions = localStories.valle[0].questions;
+
+        const writingPrompts = [
+            "Describe cómo es tu lugar favorito en Ciudad de Dios y qué te gusta hacer allí con tus amigos.",
+            "Escribe una pequeña historia sobre un animalito que aprende a leer en tu escuela.",
+            "Cuenta qué profesión te gustaría tener cuando seas grande y cómo ayudarías a tu comunidad.",
+            "Inventa un final diferente y feliz para el cuento de Los Tres Cerditos.",
+            "Escribe tres consejos para cuidar el agua y las plantas en nuestra comunidad."
+        ];
+
+        // Inicialización al cargar la página
+        window.onload = function() {
+            renderQuestions();
+        };
+
+        // Efecto de sonido alegre usando Web Audio API (sin URLs externas)
+        function playSuccessSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // Do, Mi, Sol, Do alto
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.08);
+                    gain.gain.setValueAtTime(0.12, ctx.currentTime + idx * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.08 + 0.25);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + idx * 0.08);
+                    osc.stop(ctx.currentTime + idx * 0.08 + 0.25);
+                });
+            } catch (e) {}
+        }
+
+        // Lluvia de confeti colorido
+        function launchConfetti() {
+            const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6', '#ef4444'];
+            for (let i = 0; i < 65; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + 'vw';
+                piece.style.top = '-15px';
+                piece.style.width = (Math.random() * 8 + 7) + 'px';
+                piece.style.height = (Math.random() * 8 + 7) + 'px';
+                piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDuration = (Math.random() * 1.2 + 1.3) + 's';
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 2600);
+            }
+        }
+        // Actualizar nombre del estudiante en tiempo real
+        function updateStudentName() {
+            const raw = document.getElementById('studentNameInput').value.trim();
+            studentName = raw;
+            const display = studentName || "campeón(a)";
+            const diplomaDisplay = studentName || "Estudiante Destacado(a)";
+            document.getElementById('welcomeStudentName').textContent = display;
+            document.getElementById('diplomaStudentName').textContent = diplomaDisplay;
+            document.getElementById('modalWinnerName').textContent = (studentName || "CAMPEÓN(A)").toUpperCase();
+        }
+
+        // Actualizar grado escolar
+        function updateGradeContext() {
+            currentGrade = document.getElementById('gradeSelect').value;
+            document.getElementById('gradeDisplay').textContent = `${currentGrade}.° de Primaria`;
+            document.getElementById('diplomaGrade').textContent = `${currentGrade}.° de Primaria`;
+            document.getElementById('mathTopicBadge').textContent = `Reto Matemático • Nivel ${currentGrade}.° Primaria`;
+        }
+
+        // Sumar estrellas y actualizar barra de trofeo
+        function addStars(amount) {
+            stars += amount;
+            playSuccessSound();
+            launchConfetti();
+
+            const counter = document.getElementById('starCount');
+            const badge = document.getElementById('starBadge');
+            counter.textContent = stars;
+            document.getElementById('diplomaStars').textContent = `${stars} estrellas`;
+            badge.classList.add('scale-125');
+            setTimeout(() => badge.classList.remove('scale-125'), 350);
+
+            // Actualizar barra de progreso (meta: 10 estrellas)
+            const progress = Math.min((stars / 10) * 100, 100);
+            document.getElementById('trophyProgressBar').style.width = `${progress}%`;
+            document.getElementById('trophyProgressText').textContent = `${stars} / 10 estrellas`;
+
+            if (stars >= 10 && !trophyShown) {
+                trophyShown = true;
+                setTimeout(() => {
+                    const modal = document.getElementById('trophyModal');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }, 600);
+            }
+        }
+
+        function goToDiploma() {
+            closeTrophyModal();
+            document.getElementById('diplomaSection').scrollIntoView({ behavior: 'smooth' });
+            launchConfetti();
+        }
+
+        function printDiploma() {
+            launchConfetti();
+            window.print();
+        }
+
+        // Cambiar entre módulos (Lectura, Escritura, Matemática)
+        function switchTab(tabName) {
+            // Ocultar todos los paneles
+            document.querySelectorAll('.module-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+
+            // Restablecer estilo de todos los botones
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove(
+                    'active', 'bg-emerald-500', 'bg-amber-500', 'bg-sky-500',
+                    'text-white', 'shadow-lg', 'scale-105', 'ring-4',
+                    'ring-emerald-200', 'ring-amber-200', 'ring-sky-200'
+                );
+                btn.classList.add('bg-white', 'text-slate-700', 'border-2', 'border-slate-200');
+            });
+
+            // Mostrar el panel seleccionado
+            const activePanel = document.getElementById(`panel-${tabName}`);
+            if (activePanel) {
+                activePanel.classList.remove('hidden');
+            }
+
+            // Resaltar el botón activo con su color correspondiente
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-white', 'text-slate-700', 'border-2', 'border-slate-200');
+                activeBtn.classList.add('active', 'text-white', 'shadow-lg', 'scale-105', 'ring-4');
+
+                if (tabName === 'lectura') {
+                    activeBtn.classList.add('bg-emerald-500', 'ring-emerald-200');
+                } else if (tabName === 'escritura') {
+                    activeBtn.classList.add('bg-amber-500', 'ring-amber-200');
+                } else if (tabName === 'matematica') {
+                    activeBtn.classList.add('bg-sky-500', 'ring-sky-200');
+                }
+            }
+        }
+
+        // Modales
+        function toggleTeacherModal() {
+            const modal = document.getElementById('teacherModal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        function toggleSafetyModal() {
+            const modal = document.getElementById('safetyModal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        function closeTrophyModal() {
+            const modal = document.getElementById('trophyModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Lectura en voz alta
+        function readAloud() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const title = document.getElementById('storyTitle').textContent;
+                const text = document.getElementById('storyText').textContent;
+                const utterance = new SpeechSynthesisUtterance(`${title}. ${text}`);
+                utterance.lang = 'es-PE';
+                utterance.rate = 0.95;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Renderizar preguntas de lectura
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            currentQuestions.forEach((item, qIndex) => {
+                const qCard = document.createElement('div');
+                qCard.className = 'bg-slate-50 rounded-2xl p-4 border border-slate-200';
+                
+                let optionsHtml = '';
+                item.options.forEach((opt, oIndex) => {
+                    optionsHtml += `
+                        <button onclick="checkReadingAnswer(${qIndex}, ${oIndex}, this)" 
+                                class="btn-bouncy opt-btn-${qIndex} w-full text-left bg-white hover:bg-emerald-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold transition flex items-center justify-between">
+                            <span>${opt}</span>
+                            <span class="status-icon"></span>
+                        </button>
+                    `;
+                });
+
+                qCard.innerHTML = `
+                    <p class="font-bold text-slate-800 mb-3">${qIndex + 1}. ${item.q}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">${optionsHtml}</div>
+                `;
+                container.appendChild(qCard);
+            });
+        }
+
+        // Verificar respuesta de lectura
+        function checkReadingAnswer(qIndex, selectedIndex, btnElement) {
+            const correctIndex = currentQuestions[qIndex].answer;
+            const buttons = document.querySelectorAll(`.opt-btn-${qIndex}`);
+            
+            buttons.forEach(b => b.disabled = true);
+
+            if (selectedIndex === correctIndex) {
+                btnElement.classList.remove('bg-white', 'border-slate-200');
+                btnElement.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'font-bold');
+                btnElement.querySelector('.status-icon').innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>';
+                addStars(2);
+            } else {
+                btnElement.classList.remove('bg-white', 'border-slate-200');
+                btnElement.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-900');
+                btnElement.querySelector('.status-icon').innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-600 text-lg"></i>';
+                buttons[correctIndex].classList.add('bg-emerald-50', 'border-emerald-400', 'font-bold');
+            }
+        }
+
+        // Función auxiliar para llamar a la API de Gemini
+        async function callGeminiAPI(prompt, isJson = false, schema = null) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }]
+            };
+
+            if (isJson && schema) {
+                payload.generationConfig = {
+                    responseMimeType: "application/json",
+                    responseSchema: schema
+                };
+            }
+
+            const delays = [1000, 2000];
+            for (let i = 0; i <= delays.length; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error('API Error');
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text;
+                } catch (err) {
+                    if (i === delays.length) throw err;
+                    await new Promise(res => setTimeout(res, delays[i]));
+                }
+            }
+        }
+
+        // Generar nueva lectura (con IA o rotando biblioteca local)
+        async function generateReading() {
+            const topicKey = document.getElementById('readingTopic').value;
+            const topicLabel = document.getElementById('readingTopic').options[document.getElementById('readingTopic').selectedIndex].text;
+            const loader = document.getElementById('readingLoader');
+            const content = document.getElementById('readingContent');
+
+            loader.classList.remove('hidden');
+            content.classList.add('opacity-40');
+
+            const prompt = `Eres un docente de primaria en Perú. Crea un cuento breve (máximo 90 palabras) sobre "${topicLabel}" adecuado para un niño de ${currentGrade}.° grado de primaria. Además, crea 2 preguntas de comprensión lectora con 3 alternativas cada una.`;
+
+            const schema = {
+                type: "OBJECT",
+                properties: {
+                    title: { type: "STRING" },
+                    story: { type: "STRING" },
+                    questions: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                q: { type: "STRING" },
+                                options: { type: "ARRAY", items: { type: "STRING" } },
+                                answer: { type: "INTEGER" }
+                            },
+                            required: ["q", "options", "answer"]
+                        }
+                    }
+                },
+                required: ["title", "story", "questions"]
+            };
+
+            try {
+                const rawJson = await callGeminiAPI(prompt, true, schema);
+                const parsed = JSON.parse(rawJson);
+                document.getElementById('storyTitle').textContent = parsed.title;
+                document.getElementById('storyText').textContent = parsed.story;
+                currentQuestions = parsed.questions;
+                renderQuestions();
+            } catch (error) {
+                // Rotar entre las lecturas variadas de la biblioteca local
+                const categoryStories = localStories[topicKey] || localStories.valle;
+                readingIndex = (readingIndex + 1) % categoryStories.length;
+                const selectedStory = categoryStories[readingIndex];
+
+                document.getElementById('storyTitle').textContent = selectedStory.title;
+                document.getElementById('storyText').textContent = selectedStory.story;
+                currentQuestions = selectedStory.questions;
+                renderQuestions();
+            } finally {
+                loader.classList.add('hidden');
+                content.classList.remove('opacity-40');
+            }
+        }
+
+        // Cambiar consigna de escritura
+        function newWritingPrompt() {
+            const current = document.getElementById('writingPrompt').textContent.trim();
+            const filtered = writingPrompts.filter(p => p !== current);
+            const random = filtered[Math.floor(Math.random() * filtered.length)];
+            document.getElementById('writingPrompt').textContent = random;
+            document.getElementById('writingFeedback').classList.add('hidden');
+        }
+
+        // Evaluar escritura con Tutor IA
+        async function evaluateWriting() {
+            const text = document.getElementById('studentWriting').value.trim();
+            const feedbackBox = document.getElementById('writingFeedback');
+            const feedbackBody = document.getElementById('feedbackBody');
+
+            if (text.length < 10) {
+                feedbackBox.classList.remove('hidden');
+                feedbackBody.innerHTML = `<p class="text-amber-700 font-semibold">¡Escribe un poquito más! Intenta redactar al menos una oración completa para que pueda ayudarte.</p>`;
+                return;
+            }
+
+            feedbackBox.classList.remove('hidden');
+            feedbackBody.innerHTML = `<p class="text-indigo-600"><i class="fa-solid fa-spinner fa-spin mr-2"></i> Leyendo tu texto con mucho cariño...</p>`;
+
+            const prompt = `Eres un profesor de primaria muy amable y motivador en Perú. Un estudiante de ${currentGrade}.° grado escribió el siguiente texto: "${text}". 
+            Responde en máximo 3 puntos breves y claros:
+            1. Una felicitación sincera por su idea.
+            2. Una corrección amable de ortografía o tildes (si las hay).
+            3. Una idea divertida para continuar su párrafo. Usa lenguaje sencillo para un niño.`;
+
+            try {
+                const reply = await callGeminiAPI(prompt, false);
+                feedbackBody.innerHTML = reply.replace(/\n/g, '<br>');
+                addStars(3);
+            } catch (e) {
+                feedbackBody.innerHTML = `
+                    <p><strong>🌟 ¡Excelente esfuerzo!</strong> Me encantó la creatividad de tu texto.</p>
+                    <p><strong>✍️ Consejo:</strong> Recuerda siempre iniciar tus oraciones con letra mayúscula y colocar punto final.</p>
+                    <p><strong>🚀 Para continuar:</strong> Podrías agregar qué sentiste o quiénes estaban contigo en ese momento.</p>
+                `;
+                addStars(2);
+            }
+        }
+
+        // Generar problema matemático contextualizado
+        async function generateMathProblem() {
+            const problemText = document.getElementById('mathProblemText');
+            const feedbackBox = document.getElementById('mathFeedbackBox');
+            document.getElementById('mathAnswerInput').value = '';
+            feedbackBox.classList.add('hidden');
+
+            problemText.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-sky-600 mr-2"></i> Creando un reto matemático para ${currentGrade}.° grado...`;
+
+            const prompt = `Crea un problema matemático contextualizado en la vida cotidiana de un niño en Perú (compras, frutas, escuela, juegos) adecuado para ${currentGrade}.° grado de primaria. La respuesta debe ser un número entero exacto.`;
+
+            const schema = {
+                type: "OBJECT",
+                properties: {
+                    problem: { type: "STRING" },
+                    solution: { type: "INTEGER" },
+                    hint: { type: "STRING" }
+                },
+                required: ["problem", "solution", "hint"]
+            };
+
+            try {
+                const rawJson = await callGeminiAPI(prompt, true, schema);
+                const parsed = JSON.parse(rawJson);
+                problemText.textContent = parsed.problem;
+                currentMathSolution = parsed.solution;
+                currentMathHint = parsed.hint;
+            } catch (e) {
+                // Rotar entre el banco variado de problemas locales y adaptar dificultad
+                mathIndex = (mathIndex + 1) % localMathBank.length;
+                const item = localMathBank[mathIndex];
+                const factor = parseInt(currentGrade) >= 5 ? 2 : 1;
+                
+                if (factor === 2 && mathIndex === 2) {
+                    problemText.textContent = "En una campaña de reciclaje, 5.° grado juntó 480 botellas de plástico y 6.° grado juntó 370 botellas. ¿Cuántas botellas juntaron entre los dos salones?";
+                    currentMathSolution = 850;
+                    currentMathHint = "Suma ambas cantidades: 480 + 370.";
+                } else {
+                    problemText.textContent = item.problem;
+                    currentMathSolution = item.solution;
+                    currentMathHint = item.hint;
+                }
+            }
+        }
+
+        // Comprobar respuesta matemática
+        function checkMathAnswer() {
+            const userVal = parseInt(document.getElementById('mathAnswerInput').value);
+            const box = document.getElementById('mathFeedbackBox');
+            box.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900', 'bg-amber-100', 'text-amber-900');
+
+            if (isNaN(userVal)) {
+                box.classList.add('bg-amber-100', 'text-amber-900');
+                box.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1"></i> Por favor, escribe un número antes de comprobar.`;
+                return;
+            }
+
+            if (userVal === currentMathSolution) {
+                box.classList.add('bg-emerald-100', 'text-emerald-900', 'border', 'border-emerald-300');
+                box.innerHTML = `<i class="fa-solid fa-trophy text-amber-500 mr-1"></i> <strong>¡Excelente, respuesta correcta!</strong> El resultado es ${currentMathSolution}. ¡Ganaste 3 estrellas!`;
+                addStars(3);
+            } else {
+                box.classList.add('bg-rose-100', 'text-rose-900', 'border', 'border-rose-300');
+                box.innerHTML = `<i class="fa-solid fa-rotate-left mr-1"></i> ¡Casi lo logras! Inténtalo de nuevo o presiona el botón <strong>Pista IA</strong> para ayudarte.`;
+            }
+        }
+
+        // Mostrar pista matemática
+        function showMathHint() {
+            const box = document.getElementById('mathFeedbackBox');
+            box.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900');
+            box.classList.add('bg-amber-100', 'text-amber-900', 'border', 'border-amber-300');
+            box.innerHTML = `<i class="fa-solid fa-lightbulb text-amber-600 mr-1"></i> <strong>Pista de tu Tutor IA:</strong> ${currentMathHint}`;
+        }
+    </script>
+</body>
+</html>
